@@ -55,4 +55,4 @@ plt.legend(loc='upper right')
 plt.axis('equal')  # Ensures a perfect circle doesn't look stretched like an oval
 
 # Display the output window
-plt.show()
+plt.show() 
