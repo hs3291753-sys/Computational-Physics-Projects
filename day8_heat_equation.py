@@ -14,7 +14,7 @@ u_next = u.copy()
 
 # --- STEP 2: TIME INTEGRATION LOOP (CONTINUOUS CONDUCTION) ---
 # Running the simulation for 1500 time steps to observe complete heat transfer
-for t in range(1500):
+for t in range(50000):
     
     # Boundary Condition: First boundary (Index 0) is continuously heated to 100°C
     u_next[0] = 100.0
@@ -30,7 +30,7 @@ for t in range(1500):
     u = u_next.copy()
     
     # Capture and plot the spatial temperature profile at regular intervals
-    if t % 300 == 0:
+    if t % 5000  == 0:
         plt.plot(np.linspace(0, L, N), u, label=f"Time step: {t}")
 
 # --- STEP 3: SCIENTIFIC VISUALIZATION & AESTHETICS ---
