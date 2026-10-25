@@ -1,0 +1,104 @@
+import numpy as np
+import scipy.fft as fft
+import matplotlib.pyplot as plt
+
+# 1. Simulation Parameters
+Nx = 1024           # Grid points
+L = 100.0           # Box size
+x = np.linspace(-L/2, L/2, Nx)
+dx = x[1] - x[0]
+dk = 2 * np.pi / L
+k = fft.fftfreq(Nx, d=dx) * 2 * np.pi
+
+# Time steps
+Dt = 0.01
+Nsteps = 2000
+t_array = np.arange(Nsteps) * Dt
+
+# Physical constants (Scaled units where hbar = m = 1)
+hbar = 1.0
+m = 1.0
+
+# 2. Initial Wave Packet (Gaussian)
+x0 = -20.0          # Initial position
+k0 = 5.0            # Initial momentum (velocity)
+sigma = 3.0         # Width
+psi = (1.0 / (sigma * np.sqrt(np.pi))**0.5) * np.exp(-0.5 * ((x - x0) / sigma)**2) * np.exp(1j * k0 * x)
+
+# 3. Dynamic Non-Hermitian Barrier Setup
+V0 = 300.0          # Base real potential height
+VI = 10.0           # Imaginary potential (Absorption strength)
+omega = 2.0         # Oscillation frequency
+barrier_width = 4.0
+barrier_mask = (x >= -2.0) & (x <= -2.0 + barrier_width)
+
+# Kinematics Operator (Propagator in k-space)
+K_op = np.exp(-1j * (hbar * k**2) * (Dt / (2 * m)))
+
+# Data arrays for Research Paper Analysis
+norm_history = []
+energy_history = []
+time_history = []
+
+print("Running quantum simulation...")
+
+# 4. Simulation Loop (Split-Operator Method)
+for step in range(Nsteps):
+    t = step * Dt
+    
+    # Dynamic potential at time t
+    # V(t) = V0 * cos(omega * t) - i * VI
+    V_real = V0 * np.cos(omega * t) * barrier_mask
+    V_imag = -VI * barrier_mask
+    V = V_real + 1j * V_imag
+    
+    # Potential propagator (Half-step in real space)
+    V_op = np.exp(-1j * V * (Dt / 2.0) / hbar)
+    
+    # Step A: Apply Potential Propagator (Half-step)
+    psi *= V_op
+    
+    # Step B: Move to k-space, apply Kinetic Propagator (Full-step), move back
+    psi_k = fft.fft(psi)
+    psi_k *= K_op
+    psi = fft.ifft(psi_k)
+    
+    # Step C: Apply Potential Propagator (Half-step)
+    psi *= V_op
+    
+    # Calculate Metrics for Research
+    norm = np.sum(np.abs(psi)**2) * dx
+    norm_history.append(norm)
+    time_history.append(t)
+    
+    # Print progress every 400 steps
+    if step % 400 == 0:
+        print(f"Step {step}/{Nsteps} | Time: {t:.2f} | Quantum Norm (Survival Prob): {norm:.4f}")
+
+print("Simulation Complete! Plotting Results...")
+
+# 5. Data Plotting for Research Paper
+plt.figure(figsize=(12, 5))
+
+# Plot 1: Norm Decay (Evidence of Non-Hermitian Absorption)
+plt.subplot(1, 2, 1)
+plt.plot(time_history, norm_history, 'r-', linewidth=2)
+plt.title("Norm Survival Probability $P(t)$")
+plt.xlabel("Time (scaled)")
+plt.ylabel(r"$\int |\Psi|^2 dx$")
+plt.grid(True)
+
+# Plot 2: Final Wave Function vs Barrier
+plt.subplot(1, 2, 2)
+plt.plot(x, np.abs(psi)**2, label=r'$|\Psi(x, t_{final})|^2$', color='blue')
+plt.fill_between(x, 0, barrier_mask * 0.1, color='gray', alpha=0.5, label='Barrier Location')
+plt.xlim(-40, 20)
+plt.title("Final Wave Packet State")
+plt.xlabel("Position ($x$)")
+plt.ylabel("Probability Density")
+plt.legend()
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig('quantum_research_plots.png', dpi=300) # Saves high-res image for paper
+plt.show()

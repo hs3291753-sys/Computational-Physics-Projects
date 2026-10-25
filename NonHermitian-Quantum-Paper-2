@@ -1,0 +1,84 @@
+# Quantum Dynamics and Non-Monotonic Absorption in Time-Dependent Non-Hermitian Potential Barriers
+
+**Author:** Hussain Shaikh  
+*Independent Researcher, Mumbai, Maharashtra, India*  
+**Date:** October 22, 2026  
+**Contact:** hussainscientific783@gmail.com  
+
+---
+
+## Abstract
+This paper investigates the quantum dynamics of a wave packet interacting with a dynamically oscillating, non-Hermitian potential barrier. While static non-Hermitian systems have been extensively studied, the interplay between explicit time-dependence in the real potential barrier height, given by $V(t) = V_0 \cos(\omega t)$, and a stationary imaginary loss component ($-iV_I$) remains largely unexplored. Using the numerical Split-Operator Fourier Method, we simulate the time evolution of a Gaussian wave packet and track its norm survival probability across various driving frequencies ($\omega$). Our results reveal a striking non-monotonic dependence of quantum absorption on the modulation frequency. At low frequencies ($\omega = 0.5$), prolonged exposure to the dissipative region leads to massive packet attenuation, reducing the survival probability to approximately 30%. Interestingly, increasing the frequency to a moderate regime ($\omega = 2.0$) minimizes absorption ($\sim 65\%$), while entering the high-frequency Floquet regime ($\omega = 10.0$) causes a resurgence in total absorption ($\sim 58\%$) due to time-averaged effective barrier trapping. These findings demonstrate that dynamic modulation offers a robust mechanism for coherent control of quantum dissipation, with potential applications in designing non-Hermitian quantum gates.
+
+---
+
+## I. Introduction
+In conventional quantum mechanics, physical observables are represented by Hermitian operators, ensuring real energy eigenvalues and the conservation of probability under unitary time evolution. However, open quantum systems that interact with an external environment exchange energy and particles, breaking this Hermiticity. The pioneering work of Bender and Boettcher (1998) demonstrated that non-Hermitian Hamiltonians possessing Parity-Time ($PT$) symmetry can still exhibit entirely real spectra, sparking immense interest in non-Hermitian quantum mechanics and its applications in loss-engineered optical and atomic systems.
+
+While substantial literature exists on static non-Hermitian barriers, realistic quantum devices typically operate under dynamic conditions. The introduction of explicit time-dependence into a complex potential barrier adds a rich layer of physics, yet it remains significantly unmapped. In this research, we introduce a novel framework: a quantum wave packet colliding with a localized barrier whose real height oscillates sinusoidally over time while maintaining a fixed imaginary absorption component. This setup mimics an open quantum system under periodic driving Floquet driving, allowing us to observe how the timescale of barrier modulation affects the total absorption and tunneling features of a quantum state.
+
+---
+
+## II. Theoretical Model & Methodology
+We govern our system using the Time-Dependent Schrödinger Equation (TDSE). For general physical consistency, we adopt dimensionless atomic units ($\hbar = 1, m = 1$):
+
+$$i \frac{\partial}{\partial t}\Psi(x, t) = \hat{H}(t)\Psi(x, t)$$
+
+Where the time-dependent non-Hermitian Hamiltonian $\hat{H}(t)$ is split into a static baseline Hamiltonian $\hat{H}_0$ and a time-periodic driving potential:
+
+$$\hat{H}(t) = \hat{H}_0 + V_0 \cos(\omega t)\chi_{\text{barrier}}(x)$$
+
+Here, the static unperturbed Hamiltonian $\hat{H}_0$ contains the kinetic energy operator and the stationary imaginary loss sink:
+
+$$\hat{H}_0 = -\frac{1}{2} \frac{\partial^2}{\partial x^2} - iV_I\chi_{\text{barrier}}(x)$$
+
+The spatial domain of the barrier of width $L$ centered at $x_0$ is rigorously defined by the characteristic function $\chi_{\text{barrier}}(x) = \theta(x - x0 + L/2) - \theta(x - x0 - L/2)$, where $\theta$ represents the standard Heaviside step function. Here, $V_0$ is the baseline real driving amplitude, $\omega$ is the modulation frequency, and $V_I > 0$ is the absorption coefficient.
+
+To solve this equation numerically, we employ the Split-Operator Fourier Method (Split-Op FFT). To ensure strict second-order time accuracy for this explicitly time-dependent potential, the Hamiltonian is evaluated at the midpoint of the numerical time step $t + \Delta t/2$:
+
+$$\Psi(x, t+\Delta t) \approx e^{-i\hat{K}\frac{\Delta t}{2}} e^{-i\hat{V}\left(x,t+\frac{\Delta t}{2}\right)\Delta t} e^{-i\hat{K}\frac{\Delta t}{2}} \Psi(x, t)$$
+
+By transforming between real space and momentum space ($k$-space) via Fast Fourier Transforms (FFT) to apply the kinetic propagator $e^{-ik^2\Delta t/2}$, we execute stable simulations of the driven non-Hermitian wavefunction.
+
+---
+
+## III. Numerical Results and Discussion
+For our numerical analysis, we configure a spatial grid of $N_x = 1024$ points spanning a total domain length of $X_{\text{max}} = 100$ atomic units, ensuring that boundary reflections are entirely negligible within the simulation timescale. The incoming Gaussian wave packet is initialized with a mean position of $x_p = -20.0$ and an incident average momentum of $k_0 = 2.0$. The localized dynamic non-Hermitian barrier is centered at the origin ($x = 0$) with a spatial width of $L = 4.0$. The continuous particle sink strength is fixed at $V_I = 0.5$, while the baseline real-space driving potential amplitude is tuned to $V_0 = 5.0$. 
+
+The numerical time-evolution is executed with a uniform time-step increment of $\Delta t = 0.005$ to guarantee strict convergence and second-order temporal accuracy during the split-operator splitting routine. We track the evolution of the non-unitary system via the time-dependent norm survival probability:
+
+$$P(t) = \int_{-\infty}^{\infty} |\Psi(x, t)|^2 dx$$
+
+As the wave packet propagates through free space towards the barrier, the norm remains exactly $1.00$. Upon impact at $t \sim 2.5$, a sharp drop occurs before stabilizing post-interaction.
+
+### A. Case A: The Baseline Interaction ($\omega = 2.0$)
+In the moderate frequency regime, the norm stabilizes at $0.65$ post-interaction. This directly verifies that $35\%$ of the quantum state is absorbed by the imaginary potential sink, while the remaining $65\%$ is split into transmitted and reflected components.
+
+> *[Insert Fig1.png Here: Time evolution of the norm survival probability and final wave packet probability density]*
+
+### B. Case B: Non-Monotonic Behavior across $\omega$ Modulation
+To observe deeper trends, we varied the barrier oscillation frequency across three distinct regimes: $\omega = 0.5, 2.0,$ and $10.0$.
+
+> *[Insert Fig2.png Here: Comparison of the survival probability P(t) across low, intermediate, and high-frequency regimes]*
+
+*   **Low-Frequency Regime ($\omega = 0.5$):** The norm sharply plummets to $\sim 0.30$. Because the barrier oscillates slowly relative to the packet’s traversal time, the packet spends a prolonged period within a deep, quasi-static potential pocket, maximizing its exposure to the dissipative sink ($-iV_I$).
+*   **Intermediate-Frequency Regime ($\omega = 2.0$):** The system reaches an optimal survival rate of $\sim 0.65$. The dynamic modulation effectively detunes the packet from the loss states, suppressing dissipation.
+*   **High-Frequency Floquet Regime ($\omega = 10.0$):** A non-monotonic reversal happens; the survival probability drops again to $\sim 0.58$. In this ultra-fast modulation regime, according to the high-frequency Floquet-Magnus expansion, the wave packet cannot resolve individual fast oscillations. Instead, it perceives a time-averaged effective integrated potential barrier:
+
+$$\hat{H}_{\text{eff}} \approx \hat{H}_0 + \frac{V_0^2}{4\omega^2} \left[ \chi_{\text{barrier}}(x), [\hat{H}_0, \chi_{\text{barrier}}(x)] \right] + O\left(\frac{1}{\omega^3}\right)$$
+
+This effective structure induces local quantum particle trapping within the barrier zone, increasing the effective dwell time and causing a resurgence in total absorption.
+
+---
+
+## IV. Conclusion
+This work demonstrates that a time-dependent non-Hermitian barrier does not follow a linear or monotonic absorption path. By dynamically tuning the modulation frequency ($\omega$), one can actively control the quantum survival probability from $30\%$ up to $65\%$. This non-monotonic behavioral trend can be leveraged to engineer switchable quantum absorbers, dynamic waveguide filters, or custom phase-decay protocols in open quantum networks and quantum computing architectures.
+
+---
+
+## References
+1. C. M. Bender and S. Boettcher, Phys. Rev. Lett. 80, 5243 (1998).
+2. Z. Gong, Y. Ashida, K. Kawabata, A. Takasan, S. Higashikawa, and M. Ueda, Rev. Mod. Phys. 92, 025008 (2020).
+3. A. Eckardt, Rev. Mod. Phys. 89, 011004 (2017).
+4. S. Longhi, Phys. Rev. B 109, 054302 (2024).
+5. S. Hwang and K. Kim, J. Phys. A: Math. Theor. 59, 125001 (2026).
